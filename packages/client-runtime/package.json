@@ -332,7 +332,7 @@
     "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts"
   },
   "dependencies": {
-    "@pierre/diffs": "catalog:",
+    "@pierre/diffs": "1.7.0-beta.4",
     "@t3tools/contracts": "workspace:*",
     "@t3tools/issue-tracker-linear": "workspace:*",
     "@t3tools/provider-acp-registry": "workspace:*",
@@ -362,7 +362,7 @@
     "@tiptap/extension-task-list": "^3.31.3",
     "@tiptap/pm": "^3.31.3",
     "@zip.js/zip.js": "2.25.0",
-    "effect": "catalog:",
+    "effect": "4.2.2",
     "emoji-regex": "10.6.0",
     "emojibase-data": "18.0.0",
     "entities": "8.1.0",
@@ -373,12 +373,12 @@
     "unbash": "^5.0.0"
   },
   "devDependencies": {
-    "@effect/vitest": "catalog:",
+    "@effect/vitest": "4.2.0",
     "@types/mdast": "^4.0.4",
     "@types/three": "0.180.0",
-    "remark-gfm": "catalog:",
-    "remark-parse": "catalog:",
-    "unified": "catalog:",
-    "vite-plus": "catalog:"
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5",
+    "vite-plus": "1.12.0"
   }
 }

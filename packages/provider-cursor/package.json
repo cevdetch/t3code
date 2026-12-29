@@ -20,15 +20,15 @@
     "@t3tools/contracts": "workspace:*",
     "@t3tools/provider-core": "workspace:*",
     "@t3tools/shared": "workspace:*",
-    "effect": "catalog:",
-    "jsonc-parser": "catalog:",
-    "yaml": "catalog:"
+    "effect": "4.2.2",
+    "jsonc-parser": "3.3.1",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@effect/platform-node": "catalog:",
-    "@effect/vitest": "catalog:",
+    "@effect/platform-node": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "@t3tools/provider-testing": "workspace:*",
-    "@types/node": "catalog:",
-    "vite-plus": "catalog:"
+    "@types/node": "24.12.4",
+    "vite-plus": "1.12.0"
   }
 }

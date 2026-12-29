@@ -16,12 +16,12 @@
     "preview-stream": "node scripts/preview-stream.ts"
   },
   "dependencies": {
-    "@effect/atom-react": "catalog:",
-    "@formatjs/intl-displaynames": "catalog:",
-    "@formatjs/intl-getcanonicallocales": "catalog:",
-    "@formatjs/intl-locale": "catalog:",
-    "@formatjs/intl-pluralrules": "catalog:",
-    "@pierre/diffs": "catalog:",
+    "@effect/atom-react": "4.2.0",
+    "@formatjs/intl-displaynames": "6.8.13",
+    "@formatjs/intl-getcanonicallocales": "2.5.6",
+    "@formatjs/intl-locale": "4.2.13",
+    "@formatjs/intl-pluralrules": "5.4.6",
+    "@pierre/diffs": "1.7.0-beta.4",
     "@t3tools/client-runtime": "workspace:*",
     "@t3tools/contracts": "workspace:*",
     "@t3tools/shared": "workspace:*",
@@ -34,7 +34,7 @@
     "app-t3uikit": "workspace:*",
     "app-t3voice": "workspace:*",
     "diff": "8.0.3",
-    "effect": "catalog:",
+    "effect": "4.2.2",
     "gt-i18n": "12.0.0",
     "nitro-networking": "0.6.1",
     "nitro-ui-cli": "0.6.1",
@@ -43,12 +43,12 @@
     "nitro-ui-navigation": "0.6.1",
     "nitro-ui-renderer": "0.6.1",
     "nitro-ui-runtime": "0.6.1",
-    "react": "catalog:"
+    "react": "19.3.0"
   },
   "devDependencies": {
-    "@effect/vitest": "catalog:",
-    "@pierre/icons": "catalog:",
-    "@types/react": "catalog:",
-    "vite-plus": "catalog:"
+    "@effect/vitest": "4.2.0",
+    "@pierre/icons": "2.0.0-beta.6",
+    "@types/react": "~19.3.0",
+    "vite-plus": "1.12.0"
   }
 }

@@ -168,15 +168,15 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 
       - name: Ensure Electron runtime is installed
-        run: vp run --filter @t3tools/desktop ensure:electron
+        run: bun run --filter @t3tools/desktop ensure:electron
 
       - name: Check
-        run: vp run check
+        run: bun run check
 
   # Keep tests on their own runners, using the same package split and server
   # shards as CI (test, test_web, test_server in ci.yml). Keep the two in sync.
@@ -197,12 +197,12 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 
       - name: Ensure Electron runtime is installed
-        run: vp run --filter @t3tools/desktop ensure:electron
+        run: bun run --filter @t3tools/desktop ensure:electron
 
       - uses: ./.github/actions/setup-apt-mirrors
 
@@ -212,7 +212,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config build-essential
 
       - name: Test
-        run: vp run --parallel --concurrency-limit 4 --filter '!t3' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' test
+        run: bun run --parallel --concurrency-limit 4 --filter '!t3' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' test
 
   # Web browser tests time out when they share a runner with the other package
   # suites: Chromium gets too little CPU and diff workers miss their 10s start budget.
@@ -237,7 +237,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 
@@ -265,13 +265,13 @@ jobs:
           fi
 
       - name: Test
-        run: vp run --filter @t3tools/web test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: bun run --filter @t3tools/web test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 
       # Browser tests run source modules; this boots the production chunk graph.
       - name: Boot the built web client
         if: matrix.shard == 1
         run: |
-          vp run --filter @t3tools/web build
+          bun run --filter @t3tools/web build
           node apps/web/scripts/verify-built-boot.ts
 
   # Each server test file runs in its own process, one per vCPU, as in ci.yml.
@@ -298,7 +298,7 @@ jobs:
       # No task cache token, unlike ci.yml: a release must run every test, and
       # without it `test:cached` below has no earlier results to replay.
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
 
       # No Electron setup here: `t3` (apps/server) has no Electron dependency
       # and none of its tests touch the runtime. Only the non-server `test`
@@ -332,8 +332,8 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vitest-cache
-          key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ needs.preflight.outputs.ref }}
-          restore-keys: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ needs.preflight.outputs.ref }}
+          restore-keys: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
 
       # A ref older than test:cached runs its files one at a time.
       - name: Test
@@ -341,9 +341,9 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           if [[ -f scripts/test-cached.ts ]]; then
-            vp run test:cached -- --shard "$SHARD" --concurrency 4 apps/server
+            bun run test:cached -- --shard "$SHARD" --concurrency 4 apps/server
           else
-            vp run --filter t3 test --shard "$SHARD"
+            bun run --filter t3 test --shard "$SHARD"
           fi
 
   relay_public_config:
@@ -447,19 +447,9 @@ jobs:
           git -c checkout.workers=0 checkout --detach FETCH_HEAD
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install-args: --filter=t3code-relay...
-
-      # The Macs cannot read the record Linux jobs cache, because a cache entry
-      # matches only the path it was saved from. Without this artifact they
-      # verify a changed lockfile themselves.
-      - name: Upload dependency verification
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-dependency-verification
-          path: ${{ runner.temp }}/pnpm-metadata/lockfile-verified.jsonl
 
       # The client config the prod deploy published, read from Alchemy's state store
       # without planning or applying. Its tokens ship in every client build, so the
@@ -524,7 +514,7 @@ jobs:
         run: *shallow_checkout
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
 
@@ -607,7 +597,7 @@ jobs:
       - name: Build JS bundle
         env:
           T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'pingdotgg/t3code' && needs.preflight.outputs.release_channel || 'dev' }}
-        run: vp run ${{ steps.bundle_build.outputs.script }}
+        run: bun run ${{ steps.bundle_build.outputs.script }}
 
       # Upload only the expected hidden file, without opting all build outputs into hidden uploads.
       - name: Stage web asset manifest
@@ -939,7 +929,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install-args: --filter=@t3tools/scripts...
 
@@ -1002,14 +992,14 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            /.github/actions/setup-ci-deps/
+            /.github/actions/setup-bun-deps/
             /.github/scripts/
             /package.json
             /pnpm-workspace.yaml
           sparse-checkout-cone-mode: false
 
       - name: Setup Node.js
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install: "false"
 
@@ -1299,13 +1289,13 @@ jobs:
       contents: read
       id-token: write
     steps:
-      # Only the nightly check and what setup-ci-deps reads to install Node and npm.
+      # Only the nightly check and what setup-bun-deps reads to install Node and npm.
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ needs.preflight.outputs.ref }}
           sparse-checkout: |
-            /.github/actions/setup-ci-deps/
+            /.github/actions/setup-bun-deps/
             /.github/scripts/check-nightly-release.cjs
             /package.json
             /pnpm-workspace.yaml
@@ -1323,7 +1313,7 @@ jobs:
             await assertNightlyOrder({ github, context, tag: process.env.RELEASE_TAG });
 
       - name: Setup Node.js
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install: "false"
 
@@ -1408,7 +1398,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install-args: --filter=@t3tools/scripts... --filter=@t3tools/web...
 
@@ -1430,7 +1420,7 @@ jobs:
         run: node scripts/update-release-package-versions.ts "${{ needs.preflight.outputs.version }}"
 
       - name: Refresh release lockfile
-        run: vp install --lockfile-only --ignore-scripts
+        run: bun install --lockfile-only --ignore-scripts
 
       # The Vercel secrets are on this step only, not on the install above.
       - id: deploy
@@ -1457,7 +1447,7 @@ jobs:
 
           echo "Building hosted web app for $channel_name channel."
           deployment_output="$(
-            vp dlx vercel@53.1.1 deploy \
+            bunx vercel@53.1.1 deploy \
               --archive=tgz \
               --prod \
               --skip-domain \
@@ -1501,13 +1491,13 @@ jobs:
       T3CODE_WEB_NIGHTLY_DOMAIN: ${{ vars.T3CODE_WEB_NIGHTLY_DOMAIN }}
       VERCEL_TEAM_SLUG: ${{ vars.VERCEL_TEAM_SLUG }}
     steps:
-      # Only the nightly check and what setup-ci-deps reads to install vp and Node.
+      # Only the nightly check and what setup-bun-deps reads to install Node.
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ needs.preflight.outputs.ref }}
           sparse-checkout: |
-            /.github/actions/setup-ci-deps/
+            /.github/actions/setup-bun-deps/
             /.github/scripts/check-nightly-release.cjs
             /package.json
             /pnpm-workspace.yaml
@@ -1525,7 +1515,7 @@ jobs:
             await assertNightlyOrder({ github, context, tag: process.env.RELEASE_TAG });
 
       - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install: false
 
@@ -1557,13 +1547,13 @@ jobs:
           vercel_scope_args=(--scope "${VERCEL_TEAM_SLUG:-$VERCEL_ORG_ID}")
 
           echo "Aliasing $DEPLOYMENT_URL to $channel_domain."
-          vp dlx vercel@53.1.1 alias set "$DEPLOYMENT_URL" "$channel_domain" \
+          bunx vercel@53.1.1 alias set "$DEPLOYMENT_URL" "$channel_domain" \
             --token "$VERCEL_TOKEN" \
             "${vercel_scope_args[@]}"
 
           if [[ "$channel_name" == "latest" && -n "$router_domain" && "$router_domain" != "$channel_domain" ]]; then
             echo "Aliasing $DEPLOYMENT_URL to router domain $router_domain."
-            vp dlx vercel@53.1.1 alias set "$DEPLOYMENT_URL" "$router_domain" \
+            bunx vercel@53.1.1 alias set "$DEPLOYMENT_URL" "$router_domain" \
               --token "$VERCEL_TOKEN" \
               "${vercel_scope_args[@]}"
           fi
@@ -1593,7 +1583,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install-args: --filter=@t3tools/marketing...
 
@@ -1631,7 +1621,7 @@ jobs:
           export VERCEL_PROJECT_ID
 
           deployment_output="$(
-            vp dlx vercel@53.1.1 deploy \
+            bunx vercel@53.1.1 deploy \
               --archive=tgz \
               --prod \
               --skip-domain \
@@ -1685,7 +1675,7 @@ jobs:
             await assertNightlyOrder({ github, context, tag: process.env.RELEASE_TAG });
 
       - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install: false
 
@@ -1700,7 +1690,7 @@ jobs:
           fi
 
           echo "Promoting $DEPLOYMENT_URL."
-          vp dlx vercel@53.1.1 promote "$DEPLOYMENT_URL" \
+          bunx vercel@53.1.1 promote "$DEPLOYMENT_URL" \
             --yes \
             --token "$VERCEL_TOKEN" \
             --scope "${VERCEL_TEAM_SLUG:-$VERCEL_ORG_ID}"
@@ -1815,7 +1805,7 @@ jobs:
             await assertNightlyOrder({ github, context, tag: process.env.RELEASE_TAG });
 
       - name: Setup dependencies
-        uses: ./.github/actions/setup-ci-deps
+        uses: ./.github/actions/setup-bun-deps
         with:
           install-args: --filter=@t3tools/scripts...
 

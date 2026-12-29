@@ -1,0 +1,41 @@
+import { StackHost } from './host';
+import { StackScreen } from './screen';
+import { StackHeaderConfig } from './header';
+export type { StackHostProps, StackColorScheme, StackDirection } from './host';
+export type { StackScreenActivityMode, StackScreenReplaceAnimation, StackScreenDismissHandler, StackScreenProps, StackScreenAnimation, StackScreenAnimationPresetName, StackScreenAnimationFadeFromEdgePresetName, StackScreenAnimationTimedPresetName, StackScreenAnimationUntimedPresetName, StackScreenAnimationPresetRef, StackScreenAnimationFadeFromEdgePresetRef, StackScreenAnimationTimedPresetRef, StackScreenAnimationUntimedPresetRef, StackScreenAnimationTimingOptions, StackScreenAnimationEasing, StackScreenAnimationEasingName, StackScreenAnimationBezier, StackScreenAnimationLength, } from './screen';
+export type { StackHeaderConfigPropsBase, StackHeaderConfigProps, StackHeaderConfigRef, StackHeaderElementFactory, StackHeaderPressHandler, StackHeaderMenuSelectionHandler, StackPlatformIconAndroid, StackHeaderTypeAndroid, StackHeaderTitleHorizontalGravityAndroid, StackHeaderTitleVerticalGravityAndroid, StackHeaderCollapsedTitleGravityModeAndroid, StackHeaderBackgroundSubviewCollapseModeAndroid, StackHeaderToolbarSubviewAndroid, StackHeaderBackgroundSubviewAndroid, StackHeaderConfigPropsAndroid, StackHeaderConfigCommandsAndroid, StackHeaderToolbarMenuAndroid, StackHeaderToolbarMenuBaseAndroid, StackHeaderToolbarMenuElementAndroid, StackHeaderToolbarMenuGroupAndroid, StackHeaderToolbarMenuItemAndroid, StackHeaderToolbarMenuItemBaseAndroid, StackHeaderToolbarMenuElementOptionsAndroid, StackHeaderToolbarMenuElementUpdateAndroid, StackHeaderToolbarMenuItemShowAsActionAndroid, StackHeaderToolbarMenuItemTypeAndroid, StackPlatformIconIOS, StackHeaderBackButtonDisplayModeIOS, StackHeaderNavigationItemStyleIOS, StackHeaderMinimizationBehaviorIOS, StackHeaderRestorationBehaviorIOS, StackHeaderSafeAreaAdjustmentIOS, StackHeaderItemVisibilityPriorityIOS, StackHeaderItemAxisBehaviorIOS, StackHeaderConfigPropsIOS, StackHeaderAppearanceIOS, StackHeaderButtonAppearanceIOS, StackHeaderButtonStateAppearanceIOS, StackHeaderItemVariantIOS, StackHeaderInlineItemIOS, StackHeaderItemBaseIOS, StackHeaderItemIOS, StackHeaderInlineCustomItemIOS, StackHeaderTitleCustomItemIOS, StackHeaderSpacerItemIOS, StackHeaderFixedSpacerItemIOS, StackHeaderFlexibleSpacerItemIOS, StackHeaderSupportsMenuIOS, StackHeaderSupportsSharedBackgroundIOS, StackHeaderSupportsVisibilityPriorityIOS, StackHeaderSupportsAxisBehaviorIOS, StackHeaderSupportsIdentifierIOS, StackHeaderConfigCommandsIOS, StackHeaderMenuIOS, StackHeaderMenuItemIOS, StackHeaderMenuItemTypeIOS, StackHeaderMenuItemStateIOS, StackHeaderMenuElementIOS, StackHeaderMenuItemOptionsIOS, StackHeaderMenuOptionsIOS, } from './header';
+/**
+ * Native stack of screens, pushed and popped with platform transitions.
+ *
+ * @remarks
+ * {@link Stack.Host} presents the screens declared with {@link Stack.Screen},
+ * and each screen configures its header with {@link Stack.HeaderConfig}.
+ *
+ * @namespace
+ */
+export declare const Stack: {
+    /**
+     * Container that presents its {@link Stack.Screen} children as a native
+     * stack.
+     *
+     * @platform android, ios
+     */
+    Host: typeof StackHost;
+    /**
+     * A screen of {@link Stack.Host}.
+     *
+     * @platform android, ios
+     */
+    Screen: typeof StackScreen;
+    /**
+     * Configures the native header of the {@link Stack.Screen} it is rendered
+     * in.
+     *
+     * @remarks
+     * On Android, it must be the last child of the screen.
+     *
+     * @platform android, ios
+     */
+    HeaderConfig: typeof StackHeaderConfig;
+};
+//# sourceMappingURL=index.d.ts.map

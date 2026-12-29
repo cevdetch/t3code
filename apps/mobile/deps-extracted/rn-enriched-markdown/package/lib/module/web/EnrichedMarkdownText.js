@@ -1,0 +1,244 @@
+"use strict";
+
+import { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useMarkdownStreamSnapshot } from "../markdownStream.js";
+import { normalizeMarkdownStyle } from "../normalizeMarkdownStyle.web.js";
+import { useAdmonitionTitles } from "../admonitionDefaults.js";
+import { zeroTrailingMargins, parseErrorFallbackStyle, buildStyles } from "./styles.js";
+import { isParserReady, loadParser, parseMarkdownSync, subscribeParserReady } from "./parseMarkdown.js";
+import { recognizeTextLinks } from "./recognizeTextLinks.js";
+import { RenderNode } from "./renderers/index.js";
+import { indexTaskItems, markInlineImages } from "./utils.js";
+import { collectBlocks } from "./blockSlots.js";
+import { useResolvedImageSources } from "../imageSources.js";
+import { useLinksChange } from "../linkOccurrences.js";
+import { hasRenderers, useRenderedBlocks } from "../blockRenderers.js";
+import { loadKaTeX, subscribeKaTeX } from "./katex.js";
+import { ENRM_TEXT_CLASS, ENRM_SELECTION_BG_VAR } from "./globalStyles.js";
+import { filterNativeOnlyProps } from "./nativeProps.js";
+import { isDev } from "../utils/isDev.js";
+import { jsx as _jsx } from "react/jsx-runtime";
+const EMPTY = {
+  blocks: [],
+  images: [],
+  links: []
+};
+
+// `ast` is null when the parse threw; `error` is what it threw.
+
+// The server never loads the WASM, so hydration starts from "not ready" too.
+const isParserReadyOnServer = () => false;
+export const EnrichedMarkdownText = ({
+  markdown: markdownProp = '',
+  stream,
+  markdownStyle = {},
+  admonitionTitles,
+  md4cFlags = {},
+  linkRecognition,
+  linkPillContent,
+  onLinkPress,
+  onLinkLongPress,
+  onImagePress,
+  onTaskListItemPress,
+  onCodeBlockPress,
+  renderers,
+  resolveImageSource,
+  onLinksChange,
+  enableTaskListItemToggle = true,
+  allowTrailingMargin = false,
+  containerStyle,
+  selectable = true,
+  dir,
+  selectionColor,
+  testID,
+  className,
+  ...rest
+}) => {
+  const streamSnapshot = useMarkdownStreamSnapshot(stream);
+  const markdown = streamSnapshot?.text ?? markdownProp;
+  const normalizedStyle = useMemo(() => normalizeMarkdownStyle(markdownStyle), [markdownStyle]);
+  const resolvedAdmonitionTitles = useAdmonitionTitles(admonitionTitles);
+  const renderersEnabled = hasRenderers(renderers);
+  // Collecting hashes every image and link: only when something reads it.
+  const collectEnabled = renderersEnabled || resolveImageSource != null || onLinksChange != null;
+  const [loadFailed, setLoadFailed] = useState(false);
+  const {
+    underline = false,
+    latexMath = true,
+    superscript = false,
+    subscript = false,
+    highlight = false,
+    hardSoftBreaks = false,
+    preserveBlankLines = false,
+    preserveWindowsPaths = false,
+    admonitions = true
+  } = md4cFlags;
+
+  // A regex literal in JSX is a new object every render; re-parse only when its text changes.
+  const textLinkRegex = linkRecognition?.text;
+  const inlineCodeLinkRegex = linkRecognition?.inlineCode;
+  const textLinkKey = textLinkRegex?.toString() ?? null;
+  const inlineCodeLinkKey = inlineCodeLinkRegex?.toString() ?? null;
+  const parserReady = useSyncExternalStore(subscribeParserReady, isParserReady, isParserReadyOnServer);
+
+  // Only the first load waits; once the WASM is up, every render parses the
+  // markdown it was given, so no commit shows empty or previous content.
+  useEffect(() => {
+    if (parserReady) return;
+    let cancelled = false;
+    // A load that succeeds flips `parserReady`, which supersedes `loadFailed`.
+    loadParser().catch(error => {
+      if (cancelled) return;
+      if (isDev) {
+        console.error('[EnrichedMarkdownText] Parser failed to load:', error);
+      }
+      setLoadFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // A new markdown retries a load that failed, as each parse used to.
+  }, [parserReady, markdown]);
+  const parsed = useMemo(() => {
+    if (!parserReady) return null;
+    try {
+      const result = parseMarkdownSync(markdown, {
+        underline,
+        latexMath,
+        superscript,
+        subscript,
+        highlight,
+        hardSoftBreaks,
+        preserveBlankLines,
+        preserveWindowsPaths,
+        admonitions
+      });
+      indexTaskItems(result);
+      markInlineImages(result);
+      return {
+        collected: collectEnabled ? collectBlocks(result) : EMPTY,
+        ast: recognizeTextLinks(result, textLinkRegex, inlineCodeLinkRegex),
+        error: null
+      };
+    } catch (error) {
+      return {
+        ast: null,
+        collected: EMPTY,
+        error
+      };
+    }
+    // The regexes are keyed by their text, see above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parserReady, markdown, underline, latexMath, superscript, subscript, highlight, hardSoftBreaks, preserveBlankLines, preserveWindowsPaths, admonitions, textLinkKey, inlineCodeLinkKey, collectEnabled]);
+  useEffect(() => {
+    if (parsed && !parsed.ast && isDev) {
+      console.error('[EnrichedMarkdownText] Parse failed:', parsed.error);
+    }
+  }, [parsed]);
+  const ast = parsed?.ast ?? null;
+  const collected = parsed?.collected ?? EMPTY;
+  // Subscribed, so a `registerKaTeX` call after mount re-renders with math.
+  const katex = useSyncExternalStore(subscribeKaTeX, () => latexMath ? loadKaTeX() : null, () => null);
+  const callbacks = useMemo(() => ({
+    onLinkPress,
+    onLinkLongPress,
+    onImagePress,
+    onTaskListItemPress,
+    onCodeBlockPress
+  }), [onLinkPress, onLinkLongPress, onImagePress, onTaskListItemPress, onCodeBlockPress]);
+  const renderedBlocks = useRenderedBlocks(collected.blocks, renderers);
+  const blockSlots = useMemo(() => {
+    if (!renderersEnabled) return undefined;
+    const slots = new Map();
+    for (const {
+      block,
+      element
+    } of renderedBlocks) {
+      slots.set(block.id, element);
+    }
+    return slots;
+  }, [renderersEnabled, renderedBlocks]);
+  const imageSources = useImageSources(collected.images, resolveImageSource);
+  // Nothing is known before the first parse.
+  useLinksChange(collected.links, onLinksChange, collected !== EMPTY);
+  const blockDir = dir === 'ltr' || dir === 'rtl' ? undefined : 'auto';
+  const capabilities = useMemo(() => ({
+    katex,
+    enableTaskListItemToggle,
+    blockSlots,
+    imageSources,
+    blockDir,
+    linkPillContent,
+    admonitionTitles: resolvedAdmonitionTitles
+  }), [katex, enableTaskListItemToggle, blockSlots, imageSources, blockDir, linkPillContent, resolvedAdmonitionTitles]);
+  const lastChildStyle = useMemo(() => allowTrailingMargin ? normalizedStyle : zeroTrailingMargins(normalizedStyle), [normalizedStyle, allowTrailingMargin]);
+  const styles = useMemo(() => buildStyles(normalizedStyle), [normalizedStyle]);
+  const lastChildStyles = useMemo(() => buildStyles(lastChildStyle), [lastChildStyle]);
+  const wrapperStyle = useMemo(() => ({
+    display: 'flex',
+    flexDirection: 'column',
+    // Break a word longer than the line (usually a URL) instead of letting
+    // it overflow, as native does.
+    overflowWrap: 'break-word',
+    ...containerStyle,
+    ...(selectable ? undefined : {
+      userSelect: 'none'
+    }),
+    ...(selectionColor ? {
+      [ENRM_SELECTION_BG_VAR]: selectionColor
+    } : null)
+  }), [containerStyle, selectable, selectionColor]);
+  const domProps = filterNativeOnlyProps(rest);
+  const rootClassName = className ? `${ENRM_TEXT_CLASS} ${className}` : ENRM_TEXT_CLASS;
+  if (parsed ? !parsed.ast : loadFailed) {
+    return /*#__PURE__*/_jsx("div", {
+      className: rootClassName,
+      style: wrapperStyle,
+      dir: dir,
+      "data-testid": testID,
+      ...domProps,
+      children: /*#__PURE__*/_jsx("pre", {
+        style: parseErrorFallbackStyle,
+        children: markdown
+      })
+    });
+  }
+  if (!ast) return null;
+  const children = ast.children ?? [];
+  const lastIdx = children.length - 1;
+  return /*#__PURE__*/_jsx("div", {
+    className: rootClassName,
+    style: wrapperStyle,
+    dir: dir,
+    "data-testid": testID,
+    ...domProps,
+    children: children.map((child, index) => /*#__PURE__*/_jsx(RenderNode, {
+      node: child,
+      style: index === lastIdx ? lastChildStyle : normalizedStyle,
+      styles: index === lastIdx ? lastChildStyles : styles,
+      callbacks: callbacks,
+      capabilities: capabilities
+    }, child.attributes?.blockSlotId ?? `${child.type}-${index}`))
+  });
+};
+
+/**
+ * The `imageSources` capability: resolved `src` by occurrence id, `null` while
+ * pending or without a usable uri, no entry for images that keep the Markdown
+ * URL. Headers cannot be honored by `<img>` and are dropped. See
+ * `useResolvedImageSources` for the resolution rules.
+ */
+function useImageSources(images, resolve) {
+  const resolved = useResolvedImageSources(images, resolve, resolve != null);
+  return useMemo(() => {
+    if (!resolved) return undefined;
+    const result = new Map();
+    for (const [id, resolution] of resolved) {
+      if (resolution.state === 'markdown') continue;
+      result.set(id, resolution.state === 'resolved' ? resolution.source.uri || null : null);
+    }
+    return result;
+  }, [resolved]);
+}
+export default EnrichedMarkdownText;
+//# sourceMappingURL=EnrichedMarkdownText.js.map

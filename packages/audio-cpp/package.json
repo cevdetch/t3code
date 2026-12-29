@@ -6,7 +6,7 @@
     ".": "./src/index.ts"
   },
   "devDependencies": {
-    "@types/node": "catalog:",
+    "@types/node": "24.12.4",
     "koffi": "3.3.6"
   }
 }

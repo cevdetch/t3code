@@ -10,19 +10,19 @@
     "generate": "graphqlgen"
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:",
+    "@effect/platform-node": "4.2.0",
     "@t3tools/contracts": "workspace:*",
     "@t3tools/provider-core": "workspace:*",
     "@t3tools/shared": "workspace:*",
     "@t3tools/source-control-core": "workspace:*",
-    "effect": "catalog:",
-    "yaml": "catalog:"
+    "effect": "4.2.2",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@effect/graphql-generator": "catalog:",
-    "@effect/vitest": "catalog:",
+    "@effect/graphql-generator": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "@t3tools/source-control-testing": "workspace:*",
-    "@types/node": "catalog:",
-    "vite-plus": "catalog:"
+    "@types/node": "24.12.4",
+    "vite-plus": "1.12.0"
   }
 }

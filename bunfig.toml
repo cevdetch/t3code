@@ -1,0 +1,17 @@
+[install]
+# Bun workspaces are declared in package.json ("workspaces").
+# Keep install scripts enabled: native deps (esbuild, node-pty, sharp, koffi,
+# onnxruntime-node, browser-tabs-lock, protobufjs, core-js) need their
+# postinstall/build scripts. Scripts that must be approved are handled with
+# `bun pm trust` after install (mirrors pnpm's allowBuilds).
+ignore-scripts = false
+
+# Bun resolves peer dependencies strictly by default in recent versions.
+# pnpm used strictPeerDependencies: true; keep Bun's default strict behavior.
+
+[test]
+# Bun test runner (replaces `vp test` / vitest over time).
+# Defaults are fine; set environment or globals here if needed.
+
+[bun]
+# Print install progress; quiet CI runs can override with --no-color.

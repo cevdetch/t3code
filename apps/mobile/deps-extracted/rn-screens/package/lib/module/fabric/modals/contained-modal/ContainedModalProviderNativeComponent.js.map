@@ -1,0 +1,1 @@
+{"version":3,"names":["codegenNativeComponent","excludedPlatforms"],"sourceRoot":"../../../../../src","sources":["fabric/modals/contained-modal/ContainedModalProviderNativeComponent.ts"],"mappings":"AAAA,YAAY;;AAOZ,SAASA,sBAAsB,QAAQ,cAAc;AAMrD,eAAeA,sBAAsB,CACnC,2BAA2B,EAC3B;EACEC,iBAAiB,EAAE,CAAC,SAAS;AAC/B,CACF,CAAC","ignoreList":[]}

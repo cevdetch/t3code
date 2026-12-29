@@ -7,12 +7,12 @@
     "deploy": "alchemy deploy --stage prod"
   },
   "dependencies": {
-    "@alchemy.run/aws": "catalog:",
-    "@alchemy.run/cloudflare": "catalog:",
-    "alchemy": "catalog:",
-    "effect": "catalog:"
+    "@alchemy.run/aws": "2.0.0-beta.88",
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.2"
   },
   "devDependencies": {
-    "@types/node": "catalog:"
+    "@types/node": "24.12.4"
   }
 }

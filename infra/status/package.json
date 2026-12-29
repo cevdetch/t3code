@@ -8,15 +8,15 @@
     "deploy": "alchemy deploy"
   },
   "dependencies": {
-    "@alchemy.run/cloudflare": "catalog:",
-    "@effect/sql-d1": "catalog:",
-    "alchemy": "catalog:",
-    "effect": "catalog:"
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@effect/sql-d1": "4.2.1",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "catalog:",
-    "@effect/vitest": "catalog:",
-    "@types/node": "catalog:",
-    "vite-plus": "catalog:"
+    "@cloudflare/workers-types": "5.20261129.1",
+    "@effect/vitest": "4.2.0",
+    "@types/node": "24.12.4",
+    "vite-plus": "1.12.0"
   }
 }

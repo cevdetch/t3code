@@ -8,14 +8,14 @@
   "dependencies": {
     "@t3tools/contracts": "workspace:*",
     "@t3tools/source-control-core": "workspace:*",
-    "effect": "catalog:",
-    "remark-gfm": "catalog:",
-    "remark-parse": "catalog:",
-    "unified": "catalog:"
+    "effect": "4.2.2",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
   },
   "devDependencies": {
-    "@effect/vitest": "catalog:",
-    "@types/node": "catalog:",
-    "vite-plus": "catalog:"
+    "@effect/vitest": "4.2.0",
+    "@types/node": "24.12.4",
+    "vite-plus": "1.12.0"
   }
 }

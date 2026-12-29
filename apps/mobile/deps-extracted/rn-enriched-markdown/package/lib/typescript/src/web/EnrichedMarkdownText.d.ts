@@ -1,0 +1,4 @@
+import type { EnrichedMarkdownTextProps } from '../types/MarkdownTextProps.web.js';
+export declare const EnrichedMarkdownText: ({ markdown: markdownProp, stream, markdownStyle, admonitionTitles, md4cFlags, linkRecognition, linkPillContent, onLinkPress, onLinkLongPress, onImagePress, onTaskListItemPress, onCodeBlockPress, renderers, resolveImageSource, onLinksChange, enableTaskListItemToggle, allowTrailingMargin, containerStyle, selectable, dir, selectionColor, testID, className, ...rest }: EnrichedMarkdownTextProps) => import("react/jsx-runtime").JSX.Element | null;
+export default EnrichedMarkdownText;
+//# sourceMappingURL=EnrichedMarkdownText.d.ts.map

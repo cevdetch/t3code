@@ -1,3 +1,5 @@
+<p align="center"><b>⚠️ Unofficial fork</b> — This is an unofficial fork of <a href="https://github.com/pingdotgg/t3code">pingdotgg/t3code</a>. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc. All T3 Code trademarks, branding, and logos remain the property of T3 Tools, Inc.</p>
+
 <p align="center">
   <a href="https://t3.codes">
     <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />

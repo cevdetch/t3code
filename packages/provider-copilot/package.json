@@ -13,12 +13,12 @@
     "@t3tools/provider-acp": "workspace:*",
     "@t3tools/provider-core": "workspace:*",
     "@t3tools/shared": "workspace:*",
-    "effect": "catalog:"
+    "effect": "4.2.2"
   },
   "devDependencies": {
-    "@effect/vitest": "catalog:",
+    "@effect/vitest": "4.2.0",
     "@t3tools/provider-testing": "workspace:*",
-    "@types/node": "catalog:",
-    "vite-plus": "catalog:"
+    "@types/node": "24.12.4",
+    "vite-plus": "1.12.0"
   }
 }

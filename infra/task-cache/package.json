@@ -8,19 +8,19 @@
     "writers": "node scripts/manage.ts"
   },
   "dependencies": {
-    "@alchemy.run/aws": "catalog:",
-    "@alchemy.run/axiom": "catalog:",
-    "@alchemy.run/cloudflare": "catalog:",
-    "@distilled.cloud/cloudflare": "catalog:",
-    "alchemy": "catalog:",
-    "effect": "catalog:",
-    "jose": "catalog:"
+    "@alchemy.run/aws": "2.0.0-beta.88",
+    "@alchemy.run/axiom": "2.0.0-beta.88",
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@distilled.cloud/cloudflare": "1.0.0-rc.23",
+    "alchemy": "2.0.0-beta.88",
+    "effect": "4.2.2",
+    "jose": "6.2.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "catalog:",
-    "@effect/platform-node": "catalog:",
-    "@effect/vitest": "catalog:",
-    "@types/node": "catalog:",
-    "vite-plus": "catalog:"
+    "@cloudflare/workers-types": "5.20261129.1",
+    "@effect/platform-node": "4.2.0",
+    "@effect/vitest": "4.2.0",
+    "@types/node": "24.12.4",
+    "vite-plus": "1.12.0"
   }
 }

@@ -1,0 +1,1 @@
+{"version":3,"names":["React","SplitColumnMarkerContext","createContext"],"sourceRoot":"../../../../src","sources":["components/split/SplitColumnMarkerContext.ts"],"mappings":"AAAA,OAAOA,KAAK,MAAM,OAAO;;AAEzB;AACA;AACA;AACA;AACA;AACA;AACA;AACA;AACA;AACA,MAAMC,wBAAwB,gBAAGD,KAAK,CAACE,aAAa,CAAU,KAAK,CAAC;AAEpE,eAAeD,wBAAwB","ignoreList":[]}

@@ -4,11 +4,11 @@
   "type": "module",
   "dependencies": {
     "@oxlint/plugins": "^1.63.0",
-    "effect": "catalog:"
+    "effect": "4.2.2"
   },
   "devDependencies": {
-    "@effect/platform-node": "catalog:",
-    "@effect/vitest": "catalog:",
-    "vite-plus": "catalog:"
+    "@effect/platform-node": "4.2.0",
+    "@effect/vitest": "4.2.0",
+    "vite-plus": "1.12.0"
   }
 }

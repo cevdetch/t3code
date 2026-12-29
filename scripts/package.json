@@ -9,7 +9,7 @@
   "dependencies": {
     "@e2e-dev/mobile": "0.12.6",
     "@e2e-dev/web": "0.15.5",
-    "@effect/platform-node": "catalog:",
+    "@effect/platform-node": "4.2.0",
     "@electron/asar": "^4.3.0",
     "@electron/osx-sign": "2.7.0",
     "@t3tools/contracts": "workspace:*",
@@ -18,20 +18,20 @@
     "@t3tools/tailscale": "workspace:*",
     "agent-device": "0.22.0",
     "e2e": "0.24.0",
-    "effect": "catalog:",
+    "effect": "4.2.2",
     "playwright-core": "1.64.1",
-    "plist": "catalog:",
+    "plist": "3.1.1",
     "pngjs": "7.0.0",
     "sharp": "0.35.5"
   },
   "devDependencies": {
-    "@effect/vitest": "catalog:",
-    "@types/plist": "catalog:",
+    "@effect/vitest": "4.2.0",
+    "@types/plist": "3.0.5",
     "@types/pngjs": "6.0.5",
     "esbuild": "0.28.2",
     "jszip": "3.10.1",
     "tailwindcss": "^4.0.0",
     "typescript-legacy": "npm:typescript@~6.0.3",
-    "vite-plus": "catalog:"
+    "vite-plus": "1.12.0"
   }
 }

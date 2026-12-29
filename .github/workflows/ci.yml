@@ -140,8 +140,8 @@ jobs:
             exit 1
           fi
 
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 
@@ -152,10 +152,10 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/electron
-          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/.pnpm/electron@*/node_modules/electron/package.json') }}
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/.bun/electron@*/node_modules/electron/package.json') }}
 
       - name: Ensure Electron runtime is installed
-        run: vp run --filter @t3tools/desktop ensure:electron
+        run: bun run --filter @t3tools/desktop ensure:electron
 
       # Only main saves this and Chromium. A pull request's copy is readable by its own
       # reruns alone, saves them a 2s download, and evicts caches every branch reads.
@@ -181,14 +181,14 @@ jobs:
           }
 
           start "Check generated GitHub GraphQL operations" \
-            vp run --filter @t3tools/source-control-github generate --check
-          start "Check generated Expo GraphQL operations" vp run --filter t3 generate --check
+            bun run --filter @t3tools/source-control-github generate --check
+          start "Check generated Expo GraphQL operations" bun run --filter t3 generate --check
           start "Check generated Linear GraphQL operations" \
-            vp run --filter @t3tools/issue-tracker-linear generate --check
-          start "Check generated HTML preview assets" vp run html-render:generate --check
-          start "Check i18n catalogs" vp run i18n:check
+            bun run --filter @t3tools/issue-tracker-linear generate --check
+          start "Check generated HTML preview assets" bun run html-render:generate --check
+          start "Check i18n catalogs" bun run i18n:check
           # Files/dependencies are repo-wide; export checks cover clean workspaces only.
-          start "Check unused code" vp run knip:check
+          start "Check unused code" bun run knip:check
           # Format, lint and type errors in one pass, with the Effect diagnostics.
           start "Format, lint and type check" vpr check
 
@@ -270,13 +270,13 @@ jobs:
             echo "$?" > "$RUNNER_TEMP/apt-status"
           ) > "$RUNNER_TEMP/apt.log" 2>&1 < /dev/null &
 
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
           install-args: --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts --filter=@t3tools/monorepo
           # Lint saves the full store, and this install restores that one.
-          save-pnpm-store: false
+          save-bun-cache: false
 
       # electron's install.js (run by ensure:electron) reads this cache before it
       # downloads from GitHub. The key changes only with the Electron version.
@@ -284,11 +284,11 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/electron
-          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/.pnpm/electron@*/node_modules/electron/package.json') }}
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/.bun/electron@*/node_modules/electron/package.json') }}
 
       - name: Ensure Electron runtime is installed
         id: electron
-        run: vp run --filter @t3tools/desktop ensure:electron
+        run: bun run --filter @t3tools/desktop ensure:electron
 
       - name: Finish installing browser secret helper build libraries
         id: apt
@@ -304,7 +304,7 @@ jobs:
       - name: Build desktop pipeline
         id: build
         if: ${{ !cancelled() && steps.electron.outcome == 'success' && steps.apt.outcome == 'success' && needs.changes.outputs.build != 'false' }}
-        run: vp run build:desktop
+        run: bun run build:desktop
 
       # Chromium for the built web client's boot check, from the cache Test Web shares.
       - name: Resolve Playwright version
@@ -412,7 +412,7 @@ jobs:
           if-no-files-found: ignore
 
   # Everything except `t3` (apps/server) and the web app, which has its own job
-  # below. `--parallel` drops the package dependency ordering that `vp run`
+  # below. `--parallel` drops the package dependency ordering that `bun run`
   # applies by default: these `test` tasks declare no `dependsOn` and resolve
   # workspace deps from source, so ordering only bought us idle runners between
   # dependency layers. The concurrency limit stays at the default 4 so peak load
@@ -475,8 +475,8 @@ jobs:
             echo "$?" > "$RUNNER_TEMP/apt-status"
           ) > "$RUNNER_TEMP/apt.log" 2>&1 < /dev/null &
 
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 
@@ -487,11 +487,11 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/electron
-          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/.pnpm/electron@*/node_modules/electron/package.json') }}
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/.bun/electron@*/node_modules/electron/package.json') }}
 
       - name: Ensure Electron runtime is installed
         if: *test_desktop
-        run: vp run --filter @t3tools/desktop ensure:electron
+        run: bun run --filter @t3tools/desktop ensure:electron
 
       - name: Test preview artifact validation
         if: matrix.suite == 'packages'
@@ -528,22 +528,28 @@ jobs:
           TEST_PACKAGES: ${{ needs.changes.outputs.test_packages }}
         run: |
           set -o pipefail
-          filters=(--filter '!t3' --filter '!@t3tools/monorepo' --filter '!@t3tools/web')
+          filters=()
           if [[ -n "$TEST_PACKAGES" ]]; then
-            filters=()
-            for package in $TEST_PACKAGES; do filters+=(--filter "$package"); done
+            for package in $TEST_PACKAGES; do filters+=("$package"); done
           fi
           if [[ "${{ matrix.suite }}" == mobile ]]; then
-            filters=(--filter @t3tools/mobile)
+            filters=(@t3tools/mobile)
           elif [[ "${{ strategy.job-total }}" == 2 ]]; then
-            filters+=(--filter '!@t3tools/mobile')
+            filters=(!t3 !@t3tools/monorepo !@t3tools/web !@t3tools/mobile)
+          else
+            filters=(!t3 !@t3tools/monorepo !@t3tools/web)
           fi
-          # The runner's trace writer can crash on surrogate pairs in test output.
-          vp run --parallel --concurrency-limit 4 "${filters[@]}" test 2>&1 | python3 -u -c '
-          import sys
-          for line in sys.stdin:
-              sys.stdout.write(line.encode("ascii", "backslashreplace").decode("ascii"))
-          '
+          # Bun does not have vp's --parallel flag; run each workspace's tests
+          # sequentially. `bun run --filter` excludes negative filters with `!`.
+          failed=0
+          for pkg in "${filters[@]}"; do
+            bun run --filter "$pkg" test 2>&1 | python3 -u -c '
+            import sys
+            for line in sys.stdin:
+                sys.stdout.write(line.encode("ascii", "backslashreplace").decode("ascii"))
+            ' || failed=1
+          done
+          exit "$failed"
 
       - name: Save fork test results
         uses: ./.github/actions/fork-test-results
@@ -563,7 +569,7 @@ jobs:
         env:
           T3CODE_CLIENT_WIRE_BENCHMARK_REPORT_PATH: ${{ runner.temp }}/t3code-client-wire-benchmark.md
           T3CODE_CLIENT_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/client-wire-benchmark.json
-        run: vp test run benchmarks/wireEfficiency.test.ts
+        run: bun test run benchmarks/wireEfficiency.test.ts
 
       - name: Detect client wire benchmark report
         id: client_wire_benchmark
@@ -621,8 +627,8 @@ jobs:
             !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
           sparse-checkout-cone-mode: false
 
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 
@@ -665,7 +671,7 @@ jobs:
           suite: web-${{ matrix.shard }}
 
       - name: Test
-        run: vp run --filter @t3tools/web test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: bun run --filter @t3tools/web test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 
       - name: Save fork test results
         uses: ./.github/actions/fork-test-results
@@ -684,7 +690,7 @@ jobs:
     if: ${{ !cancelled() && needs.changes.outputs.test_server != 'false' }}
     runs-on: blacksmith-4vcpu-ubuntu-2404
     # Shards take 2-5 minutes. When the shared task cache throttles reads, each
-    # failed fetch stalls vp for 15-90s, which pushed shards past 10 minutes.
+    # failed fetch stalls bun for 15-90s, which pushed shards past 10 minutes.
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -727,12 +733,12 @@ jobs:
             /infra/relay/package.json
           sparse-checkout-cone-mode: false
 
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
           install-args: --filter=t3... --filter=@t3tools/monorepo --filter=@t3tools/scripts --filter=!@t3tools/web
-          save-pnpm-store: ${{ matrix.shard == 1 }}
+          save-bun-cache: ${{ matrix.shard == 1 }}
 
       # No Electron setup here: `t3` (apps/server) has no Electron dependency
       # and none of its tests touch the runtime. Only the non-server `test`
@@ -768,8 +774,8 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vitest-cache
-          key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          restore-keys: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
 
       - name: Restore fork test results
         uses: ./.github/actions/fork-test-results
@@ -786,7 +792,7 @@ jobs:
           T3CODE_WIRE_BENCHMARK_RESULT_PATH: ${{ runner.temp }}/wire-transfer-benchmark.json
         # One process per file spends ~2s starting before its tests run; one file per vCPU overlaps that.
         run: >-
-          vp run test:cached -- --shard ${{ matrix.shard }}/${{ strategy.job-total }} --concurrency 4
+          bun run test:cached -- --shard ${{ matrix.shard }}/${{ strategy.job-total }} --concurrency 4
           --uncached apps/server/benchmarks/transferBudgetV2.integration.test.ts
           --uncached apps/server/benchmarks/wireTransferBenchmark.integration.test.ts
           --verify-hits 1 apps/server
@@ -802,7 +808,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vitest-cache
-          key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          key: vitest-modules-server-${{ matrix.shard }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
 
       # benchmarks/transferBudgetV2.integration.test.ts writes the report; exactly one shard
       # produces these files. Gating the upload on their presence keeps a
@@ -974,12 +980,12 @@ jobs:
             echo "$?" > "$RUNNER_TEMP/brew-status"
           ) > "$RUNNER_TEMP/brew.log" 2>&1 < /dev/null &
 
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun-deps
         with:
           install-args: --filter=@t3tools/scripts...
           # The uncached install finishes while brew runs, so a save adds ~9s for nothing.
-          save-pnpm-store: false
+          save-bun-cache: false
 
       - name: Finish installing mobile native static analysis tools
         timeout-minutes: 5
@@ -991,7 +997,7 @@ jobs:
           exit "$(cat "$RUNNER_TEMP/brew-status")"
 
       - name: Lint mobile native sources
-        run: vp run lint:mobile
+        run: bun run lint:mobile
 
   release_smoke:
     permissions:
@@ -1012,8 +1018,8 @@ jobs:
             !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
           sparse-checkout-cone-mode: false
 
-      - name: Setup Vite+
-        uses: ./.github/actions/setup-ci-deps
+      - name: Setup Bun
+        uses: ./.github/actions/setup-bun-deps
         with:
           task-cache-read-token: ${{ secrets.T3_TASK_CACHE_READ_TOKEN }}
 

@@ -1,0 +1,4 @@
+export type { SheetDetentChangedEvent, SheetDetents, SheetPreferredCornerRadius, SheetLargestUndimmedDetentIndex, SheetInitialDetentIndex, SheetBackgroundEffect, SheetBackgroundEffectBlur, SheetBackgroundEffectBlurStyle, SheetBackgroundEffectColor, SheetNativeContainerStyleProps, SheetProps, } from './Sheet.types';
+export type { SheetBaseProps, SheetPresentationStyle } from './SheetBase';
+export { SheetBase } from './SheetBase';
+//# sourceMappingURL=index.d.ts.map
